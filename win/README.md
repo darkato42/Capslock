@@ -15,3 +15,20 @@ The additional <kbd>Ctrl_R</kbd> key gives a close <kbd>⌘</kbd> experience whe
 Only the top `Hyper+` layer are kept for the middle <kbd>T</kbd>, <kbd>G</kbd>, <kbd>V</kbd> and <kbd>B</kbd> keys because they are difficult to reach for the `Hyper+Ctrl+` layer.
 
 ![hyper-win](/win/images/hyper-caps-lock-win.png)
+
+------------------------
+
+## Install
+
+The script needs [AutoHotkey v2](https://www.autohotkey.com/). AutoHotkey v1 is deprecated and is no longer supported here.
+
+1. Install AutoHotkey v2:
+
+   ```powershell
+   winget install AutoHotkey.AutoHotkey
+   ```
+
+2. Double-click [`CapsLock.ahk`](CapsLock.ahk) to run it.
+3. To start it with Windows, press <kbd>Win</kbd>+<kbd>R</kbd>, open `shell:startup`, and put a shortcut to `CapsLock.ahk` in that folder.
+
+Press <kbd>CapsLock</kbd>+<kbd>Esc</kbd> to toggle the real CapsLock.
