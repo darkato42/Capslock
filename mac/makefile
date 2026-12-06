@@ -1,12 +1,21 @@
-compile:
-	yq eval -o=j capslock.yml > capslock.json
+# Karabiner-Elements complex modifications.
+# Edit the .yml files; the .json files are generated from them.
+# Needs mikefarah/yq v4 (brew install yq).
+
+KARABINER_ASSETS := $(HOME)/.config/karabiner/assets/complex_modifications
+RULES := capslock mouse
+
+compile: $(RULES:=.json)
+
+%.json: %.yml
+	yq eval -o=json $< > $@
 
 install: compile
-	mkdir -p $$HOME/.config/karabiner/assets/complex_modifications/
-	cp capslock.json $$HOME/.config/karabiner/assets/complex_modifications/
+	mkdir -p $(KARABINER_ASSETS)
+	cp $(RULES:=.json) right_shift.json $(KARABINER_ASSETS)/
 
-all:
-	mkdir -p $$HOME/.config/karabiner/
-	cp karabiner.json $$HOME/.config/karabiner/
+# Fails if a .json file is out of date with its .yml source (needs PyYAML).
+check:
+	python3 check_sync.py $(RULES)
 
-.PHONY: compile,install,all
+.PHONY: compile install check

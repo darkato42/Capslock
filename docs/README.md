@@ -352,7 +352,7 @@ Number keys <kbd>1</kbd>, <kbd>2</kbd>, …, <kbd>9</kbd>, <kbd>0</kbd> are used
 
 MacOS v3 is actively maintained, available on MacOS 10.11 - 11.x. Yosemite (10.10) or lower are supported via [Capslock Mac v1](https://github.com/Vonng/Capslock/tree/master/mac_v1)
 
-Windows version is already archived. You can use [pre-compiled binary](https://github.com/Vonng/Capslock/tree/master/win) or install [**AutoHotKey**](https://www.autohotkey.com/) and load [capslock.ahk](https://github.com/Vonng/Capslock/blob/master/win/CapsLock.ahk) manually   
+The Windows version needs [**AutoHotkey v2**](https://www.autohotkey.com/) (`winget install AutoHotkey.AutoHotkey`). Load [CapsLock.ahk](https://github.com/darkato42/Capslock/blob/master/win/CapsLock.ahk); see [win/README.md](https://github.com/darkato42/Capslock/blob/master/win/README.md) for setup.
 
 
 ------------------------

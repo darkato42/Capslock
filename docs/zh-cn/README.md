@@ -343,8 +343,7 @@ Capslock以**ANSI**布局键盘为蓝本，对Capslock之外的 **所有按键**
 Mac版本可以在MacOS 10.11 - 11.x中使用，Windows版本可以在 Windows XP - Windows 10中使用。
 
 使用Mac版本时，请参考[安装](#安装)部分的说明。
-使用Win版本时，您可以直接下载预编译好的二进制程序 [CapsLock.exe](https://github.com/Vonng/Capslock/tree/master/win)。
-或下载安装 [**AutoHotKey**](https://www.autohotkey.com/)后手动加载配置文件 [`capslock.ahk`](https://github.com/Vonng/Capslock/blob/master/win/CapsLock.ahk)
+使用Win版本时，请安装 [**AutoHotkey v2**](https://www.autohotkey.com/)（`winget install AutoHotkey.AutoHotkey`），然后加载配置文件 [`CapsLock.ahk`](https://github.com/darkato42/Capslock/blob/master/win/CapsLock.ahk)。
 
 
 
