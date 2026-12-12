@@ -1,5 +1,5 @@
-RegWrite, REG_SZ, HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice, ProgId, MSEdgeHTM
-;RegWrite, REG_SZ, HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice, ProgId, ChromeHTML
+#Requires AutoHotkey v2.0
+#SingleInstance Force
 
 ;=====================================================================o
 ;              AHK Hyper CapsLock Enhancement Script                  | 
@@ -14,85 +14,33 @@ RegWrite, REG_SZ, HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\Shell\Association
 ;|CapsLock + ert,af            | Hyper App Launcher                   |
 ;|CapsLock + hjklvb            | Cursor Mover                         |
 ;|CaspLock + uiop              | Home/End PageUp/PageDn               |
-;|CapsLock + 0-=,/\,dg,zxc     | Hyper Terminal / IDE                 |
+;|CaspLock + 0-=,/\,dg,zxc     | Hyper Terminal / IDE                 |
 ;|CaspLock + nm,.              | Backspace & Deletion                 |
 
 ;|CaspLock + {F1}~{F6}         | Media Volume Controller              |
 ;=====================================================================o
 
-;=====================================================================o
-;                       Clipboard Functions                          ;|
-;---------------------------------------------------------------------o
-Copy(clipboardID)
-{
-    global ; All variables are global by default
-    local oldClipboard := ClipboardAll ; Save the (real) clipboard
-    
-    Clipboard = ; Erase the clipboard first, or else ClipWait does nothing
-    Send ^c
-    ClipWait, 2, 1 ; Wait 1s until the clipboard contains any kind of data
-    if ErrorLevel 
-    {
-        Clipboard := oldClipboard ; Restore old (real) clipboard
-        return
-    }
-    
-    ClipboardData%clipboardID% := ClipboardAll
-    
-    Clipboard := oldClipboard ; Restore old (real) clipboard
-}
-
-Cut(clipboardID)
-{
-    global ; All variables are global by default
-    local oldClipboard := ClipboardAll ; Save the (real) clipboard
-    
-    Clipboard = ; Erase the clipboard first, or else ClipWait does nothing
-    Send ^x
-    ClipWait, 2, 1 ; Wait 1s until the clipboard contains any kind of data
-    if ErrorLevel 
-    {
-        Clipboard := oldClipboard ; Restore old (real) clipboard
-        return
-    }
-    ClipboardData%clipboardID% := ClipboardAll
-    
-    Clipboard := oldClipboard ; Restore old (real) clipboard
-}
-
-Paste(clipboardID)
-{
-    global
-    local oldClipboard := ClipboardAll ; Save the (real) clipboard
-
-    Clipboard := ClipboardData%clipboardID%
-    Send ^v
-
-    Clipboard := oldClipboard ; Restore old (real) clipboard
-    oldClipboard = 
-}
-;---------------------------------------------------------------------o
-
 
 ;=====================================================================o
 ;                     Hyper CapsLock Initializer                     ;|
 ;---------------------------------------------------------------------o
-SetCapsLockState, AlwaysOff                                          ;|
+SetCapsLockState "AlwaysOff"                                         ;|
 ;---------------------------------------------------------------------o
 ;                  CapsLock + Esc | {CapsLock}                       ;|
 ;---------------------------------o-----------------------------------o
 CapsLock & Esc::                                                     ;|
-GetKeyState, CapsLockState, CapsLock, T                              ;|
-if CapsLockState = D                                                 ;|
-    SetCapsLockState, AlwaysOff                                      ;|
-else                                                                 ;|
-    SetCapsLockState, AlwaysOn                                       ;|
-KeyWait, ``                                                          ;|
-return                                                               ;|
+{                                                                     ;|
+    CapsLockState := GetKeyState("CapsLock", "T")                    ;|
+    if CapsLockState                                                  ;|
+        SetCapsLockState "AlwaysOff"                                 ;|
+    else                                                             ;|
+        SetCapsLockState "AlwaysOn"                                  ;|
+    KeyWait "Esc"                                                    ;|
+}                                                                    ;|
 ;---------------------------------------------------------------------o
 ;                        CapsLock  |  {ESC}                          ;|
 ;----------------------------------o----------------------------------o
-CapsLock::Send, {ESC}                                                ;|
+CapsLock::Send "{ESC}"                                               ;|
 ;---------------------------------------------------------------------o
 
 
@@ -103,10 +51,11 @@ CapsLock::Send, {ESC}                                                ;|
 ;             CapsLock + Ctrl + 4 | £                                ;|
 ;---------------------------------o-----------------------------------o
 CapsLock & 4::
-if GetKeyState("control") = 1    
-    Send, {U+00A3}
-else Send, #{Space} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "{U+00A3}"
+    else Send "#{Space}"
+}
 ;---------------------------------------------------------------------o
 
 
@@ -117,10 +66,11 @@ return
 ;         CapsLock + Ctrl + Space | Emoji                            ;|
 ;---------------------------------o-----------------------------------o
 CapsLock & Space::
-if GetKeyState("control") = 1    
-    Send, #.
-else Send, #{Space} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "#."
+    else Send "#{Space}"
+}
 ;---------------------------------------------------------------------o
 
 
@@ -138,34 +88,38 @@ return
 ;                      CapsLock + l |  Right                         ;|
 ;               CapsLock + Ctrl + l |  Shift + Right (Select)        ;|
 ;-----------------------------------o---------------------------------o
-CapsLock & h::                                                       
-if GetKeyState("control") = 1                                        
-    Send, +{Left}
-else Send, {Left} 
-return
+CapsLock & h::
+{
+    if GetKeyState("Ctrl")
+        Send "+{Left}"
+    else Send "{Left}"
+}
 ;-----------------------------------o                                
-CapsLock & j:: 
-if GetKeyState("control") = 1                                        
-    Send, +{Down}
-else if GetKeyState("alt") = 1                                        
-    Send, !{Down}
-else
-    Send, {Down}
-return
+CapsLock & j::
+{
+    if GetKeyState("Ctrl")
+        Send "+{Down}"
+    else if GetKeyState("Alt")
+        Send "!{Down}"
+    else
+        Send "{Down}"
+}
 ;-----------------------------------o                                
-CapsLock & k::                                                       
-if GetKeyState("control") = 1                                        
-    Send, +{Up}
-else if GetKeyState("alt") = 1                                        
-    Send, !{Up}
-else Send, {Up} 
-return
+CapsLock & k::
+{
+    if GetKeyState("Ctrl")
+        Send "+{Up}"
+    else if GetKeyState("Alt")
+        Send "!{Up}"
+    else Send "{Up}"
+}
 ;-----------------------------------o                                
-CapsLock & l::                                                       
-if GetKeyState("control") = 1                                        
-    Send, +{Right}
-else Send, {Right} 
-return
+CapsLock & l::
+{
+    if GetKeyState("Ctrl")
+        Send "+{Right}"
+    else Send "{Right}"
+}
 ;---------------------------------------------------------------------o
 ;                      CapsLock + i |  Home                          ;|
 ;               CapsLock + Ctrl + i |  Shift + Home (Select)         ;|
@@ -174,16 +128,18 @@ return
 ;                      +Ctrl for Selection                           ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & i::
-if GetKeyState("control") = 1                                        
-    Send, +{Home}
-else Send, {Home} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+{Home}"
+    else Send "{Home}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & o::
-if GetKeyState("control") = 1                                        
-    Send, +{End}
-else Send, {End} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+{End}"
+    else Send "{End}"
+}
 ;---------------------------------------------------------------------o
 ;                      CapsLock + u |  PageUp                        ;|
 ;               CapsLock + Ctrl + u |  Shift + PageUp (Select)       ;|
@@ -191,31 +147,35 @@ return
 ;               CapsLock + Ctrl + p |  Shift + PageDown (Select)     ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & u::                                                       ;|
-if GetKeyState("control") = 1                                        
-    Send, +{PgUp}
-else Send, {PgUp} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+{PgUp}"
+    else Send "{PgUp}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & p::                                                       ;|
-if GetKeyState("control") = 1                                        
-    Send, +{PgDn}
-else Send, {PgDn} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+{PgDn}"
+    else Send "{PgDn}"
+}
 ;---------------------------------------------------------------------o
 ;                     CapsLock + v  |  move cursor left by word      ;|
 ;                     CapsLock + b  |  move cursor right by word     ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & v::
-if GetKeyState("control") = 1                                        
-    Send, +^{Left}
-else Send, ^{Left} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+^{Left}"
+    else Send "^{Left}"
+}
 ; ----------------------------------o                               ;|
 CapsLock & b::
-if GetKeyState("control") = 1                                        
-    Send, +^{Right}
-else Send, ^{Right} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+^{Right}"
+    else Send "^{Right}"
+}
 ;---------------------------------------------------------------------o
 
 
@@ -232,32 +192,33 @@ return
 ;              CapsLock + Ctrl + .  |  Ctrl + Delete (Delete a Word) ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & n::
-if GetKeyState("control") = 1                                        
-    Send, ^{BS}
-else Send, {BS} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^{BS}"
+    else Send "{BS}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & m::
-if GetKeyState("control") = 1                                        
-    Send, ^{BS}
-else Send, {BS}
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^{BS}"
+    else Send "{BS}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & ,::
-if GetKeyState("control") = 1                                        
-    Send, ^{Del}
-else Send, {Del} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^{Del}"
+    else Send "{Del}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & .::
-if GetKeyState("control") = 1                                        
-    Send, ^{Del}
-else Send, {Del} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^{Del}"
+    else Send "{Del}"
+}
 ;---------------------------------------------------------------------o
-
-
-
 
 
 ;=====================================================================o
@@ -269,80 +230,79 @@ return
 ;            Ctrl + CapsLock + w/q  |  Ctrl + Tab (Close App)        ;|
 ;                   CapsLock + tab  |  Alt + Tab  (Swith App)        ;|
 ;-----------------------------------o---------------------------------o
-CapsLock & Tab::Send, !{Tab}                                         ;|
+CapsLock & Tab::Send "!{Tab}"                                        ;|
 CapsLock & s::
-if GetKeyState("control") = 1                                        
-    Send, ^+{Tab}
-else Send, ^{Tab} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^+{Tab}"
+    else Send "^{Tab}"
+}
 ;-----------------------------------o                                ;|
 CapsLock & q::
-if GetKeyState("control") = 1                                        
-    Send, !{F4}
-else Send, ^w 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "!{F4}"
+    else Send "^w"
+}
 ;-----------------------------------o                                ;|
 CapsLock & w::
-if GetKeyState("control") = 1                                        
-    Send, !{F4}
-else Send, ^w 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "!{F4}"
+    else Send "^w"
+}
 ;---------------------------------------------------------------------o
 
 
 ;=====================================================================o
 ;                            Hyper App Launcher                      ;|
 ;-----------------------------o---------------------------------------o
-;               CapsLock + f  |  Ctrl + Space (Search via PowerToy)  ;|
-;               CapsLock + e  |  Open Search Engine in Browser       ;|
-;        CapsLock + Ctrl + e  |  Open Explorer                       ;|
-;               CapsLock + r  |  Open VS Code                        ;|
-;        CapsLock + Ctrl + r  |  Open Rider                          ;|
+;               CapsLock + f  |  Win + Alt + Space (PowerToy Command Palette)   ;|
+;               CapsLock + e  |  Open Explorer                       ;|
+;        CapsLock + Ctrl + e  |  Open ?                              ;|
+;               CapsLock + r  |  Ctrl + R (Refresh)                  ;|
+;        CapsLock + Ctrl + r  |  Open VS Code                        ;|
 ;               CapsLock + t  |  Open Terminal                       ;|
 ;               CapsLock + y  |  Open ?                              ;|
 ;-----------------------------o---------------------------------------o
-CapsLock & f:: Send, ^{Space}
+CapsLock & f::Send "#!{Space}"
 ;-----------------------------o                                ;|
 CapsLock & e::
-if GetKeyState("control") = 1                      
-    Run explorer
-else Run https://www.google.co.uk/ 
-return
+{
+    if GetKeyState("Ctrl")
+        Run "https://www.google.co.uk/"
+    else Run "explorer"
+}
 ;-----------------------------o                                ;|
 CapsLock & r::
-if GetKeyState("control") = 1                                        
-    Run C:\tools\Rider\rider64.lnk
-else Run C:\tools\VS Code\Code.lnk 
-return
+{
+    if GetKeyState("Ctrl")
+    {
+        codeExe := EnvGet("LOCALAPPDATA") . "\Programs\Microsoft VS Code\Code.exe"
+        if FileExist(codeExe)
+            Run('"' . codeExe . '"')
+        else
+            Run "code"
+    }
+    else Send "^r"
+}
 ;-----------------------------o                                ;|
-CapsLock & t:: Run wt
+CapsLock & t::Run "wt"
 ;---------------------------------------------------------------------o
 
 
 ;=====================================================================o
-;                           Hyper Clipboard                          ;|
+;                           Hyper Input Selection                    ;|
 ;-----------------------------------o---------------------------------o
-;                     CapsLock + 1  |  Clipboard 1                   ;|
-;                     CapsLock + 2  |  Clipboard 2                   ;|
-;                     CapsLock + 3  |  Clipboard 3                   ;|
+;                     CapsLock + 1  |  Select Input Suggestion 1     ;|
+;                     CapsLock + 2  |  Select Input Suggestion 2     ;|
+;                     CapsLock + 3  |  Select Input Suggestion 3     ;|
 ;-----------------------------------o---------------------------------o
-CapsLock & 1::
-if GetKeyState("control") = 1                                        
-    Copy(1)
-else Paste(1) 
-return
-; ----------------------------------o                               ;|
-CapsLock & 2::
-if GetKeyState("control") = 1                                        
-    Copy(2)
-else Paste(2) 
-return
-; ----------------------------------o                               ;|
-CapsLock & 3::
-if GetKeyState("control") = 1                                        
-    Copy(3)
-else Paste(3) 
-return
+CapsLock & 1::Send "{Up}{Enter}"
+; ----------------------------------o                                ;|
+CapsLock & 2::Send "{Up}{Right}{Enter}"
+; ----------------------------------o                                ;|
+CapsLock & 3::Send "{Up}{Right}{Right}{Enter}"
 ;-----------------------------------o---------------------------------o
 
 
@@ -352,13 +312,9 @@ return
 ;                     CapsLock + /  |  Toggle Comment                ;|
 ;                     CapsLock + \  |  Toggle Comment                ;|
 ;-----------------------------------o---------------------------------o
-CapsLock & /::                                                       ;|
-Send, ^/                                                             ;|
-return                                                               ;|
+CapsLock & /::Send "^/"                                              ;|
 ;-----------------------------------o                                ;|
-CapsLock & \::                                                       ;|
-Send, ^/                                                             ;|
-return                                                               ;|
+CapsLock & \::Send "^/"                                              ;|
 ;-----------------------------------o---------------------------------o
 ;                     CapsLock + d  |  Ctrl + D (EOF)                ;|
 ;              CapsLock + Ctrl + d  |  Ctrl + Shift + K (Delete Line);|
@@ -370,37 +326,42 @@ return                                                               ;|
 ;              CapsLock + Ctrl + c  |  Shift + F5 (STOP)             ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & d::
-if GetKeyState("control") = 1                                        
-    Send, ^+k
-else Send, ^d
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^+k"
+    else Send "^d"
+}
 ;-----------------------------------o
-CapsLock & z:: 
-if GetKeyState("control") = 1                                        
-    Send, {F5}
-else Send, ^z
-return
+CapsLock & z::
+{
+    if GetKeyState("Ctrl")
+        Send "{F5}"
+    else Send "^z"
+}
 ;-----------------------------------o
-CapsLock & x:: 
-if GetKeyState("control") = 1                                        
-    Send, ^{F5}
-else Send, {F1}
-return
+CapsLock & x::
+{
+    if GetKeyState("Ctrl")
+        Send "^{F5}"
+    else Send "{F1}"
+}
 ;-----------------------------------o
 CapsLock & c::
-if GetKeyState("control") = 1                                        
-    Send, +{F5}
-else Send, ^c
-return
+{
+    if GetKeyState("Ctrl")
+        Send "+{F5}"
+    else Send "^c"
+}
 ;-----------------------------------o---------------------------------o
 ;                     CapsLock + g  |  Ctrl + . (Code Actions)       ;|
 ;              CapsLock + Ctrl + g  |  Menu Key                      ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & g::
-if GetKeyState("control") = 1                                        
-    Send, {AppsKey}
-else Send, ^. 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "{AppsKey}"
+    else Send "^."
+}
 ;-----------------------------------o---------------------------------o
 ;                      CapsLock+ 0  |  F12 (Go to Definition)        ;|
 ;                CapsLock+ Ctrl+ 0  |  Alt+ F12 (Peek Definition)    ;|
@@ -410,22 +371,25 @@ return
 ;                CapsLock+ Ctrl+ =  |  Ctrl+Alt+ = (Expand)          ;|
 ;-----------------------------------o---------------------------------o
 CapsLock & 0::
-if GetKeyState("control") = 1                                        
-    Send, !{F12}
-else Send, {F12} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "!{F12}"
+    else Send "{F12}"
+}
 ;-----------------------------------o
 CapsLock & -::
-if GetKeyState("control") = 1                                        
-    Send, ^!{[}
-else Send, ^!{-}
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^!{[}"
+    else Send "^!{-}"
+}
 ;-----------------------------------o
 CapsLock & =::
-if GetKeyState("control") = 1                                        
-    Send, ^!{]}
-else Send, ^!{=} 
-return
+{
+    if GetKeyState("Ctrl")
+        Send "^!{]}"
+    else Send "^!="
+}
 ;---------------------------------------------------------------------o
 
 ;=====================================================================o
@@ -434,10 +398,10 @@ return
 ;                     CapsLock + ;  |  ~                             ;|
 ;                     CapsLock + '  |  `                             ;|
 ;-----------------------------------o---------------------------------o
-<+Esc:: Send, ``
->+Esc:: Send, {~}
-CapsLock & `;:: Send, {~}
-CapsLock & ':: Send, ``
+<+Esc::Send "``"
+>+Esc::Send "{~}"
+CapsLock & `;::Send "{~}"
+CapsLock & '::Send "``"
 ;-----------------------------------o---------------------------------o
 
 
@@ -451,14 +415,14 @@ CapsLock & ':: Send, ``
     ;                    CapsLock + F1  |  Volume_Mute                   ;|
     ;                    CapsLock + F2  |  Volume_Down                   ;|
     ;                    CapsLock + F3  |  Volume_Up                     ;|
-    ;                    CapsLock + F3  |  Media_Play_Pause              ;|
+    ;                    CapsLock + F4  |  Media_Play_Pause              ;|
     ;                    CapsLock + F5  |  Media_Next                    ;|
     ;                    CapsLock + F6  |  Media_Stop                    ;|
     ;-----------------------------------o---------------------------------o
-    CapsLock & F1:: Send, {Volume_Mute}                                  ;|
-    CapsLock & F2:: Send, {Volume_Down}                                  ;|
-    CapsLock & F3:: Send, {Volume_Up}                                    ;|
-    CapsLock & F4:: Send, {Media_Play_Pause}                             ;|
-    CapsLock & F5:: Send, {Media_Next}                                   ;|
-    CapsLock & F6:: Send, {Media_Stop}                                   ;|
+    CapsLock & F1::Send "{Volume_Mute}"                                  ;|
+    CapsLock & F2::Send "{Volume_Down}"                                  ;|
+    CapsLock & F3::Send "{Volume_Up}"                                    ;|
+    CapsLock & F4::Send "{Media_Play_Pause}"                             ;|
+    CapsLock & F5::Send "{Media_Next}"                                   ;|
+    CapsLock & F6::Send "{Media_Stop}"                                   ;|
     ;---------------------------------------------------------------------o
